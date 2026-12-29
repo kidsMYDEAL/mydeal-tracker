@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from './supabaseClient';
+import ReportsPanel from './ReportsPanel';
 import {
 Search, Package, Scissors, Truck, IndianRupee, Plus, LogOut,
 CheckCircle2, ArrowRight, ArrowLeft, Upload, Zap, Layers, Wrench, Users,
@@ -260,6 +261,7 @@ const [logoError, setLogoError] = useState(false);
 
 // Navigation & Search
 const [activeTab, setActiveTab] = useState('dashboard');
+const [dashboardView, setDashboardView] = useState('overview'); // 'overview' | 'reports'  
 const [prodSubTab, setProdSubTab] = useState('pipeline'); // 'pipeline' | 'jugard' | 'shortage'
 const [showDispatchShortage, setShowDispatchShortage] = useState(false);
 const [globalSearch, setGlobalSearch] = useState('');
@@ -2477,51 +2479,75 @@ Select
 )}
 </div>
 )}
-
 {/* OWNER DASHBOARD */}
-{activeTab === 'dashboard' && role === 'owner' && (
-<div className="space-y-4">
-<div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-<div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-<p className="text-xs text-slate-500 font-medium">Ready Stock</p>
-<p className="text-2xl font-extrabold text-emerald-600 mt-1">{totalReadyStock.toLocaleString('en-IN')}</p>
-<p className="text-[11px] text-slate-400">pieces ready</p>
-</div>
-<div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-<p className="text-xs text-slate-500 font-medium">Stock Value</p>
-<p className="text-2xl font-extrabold text-[#D81B60] mt-1">₹{totalStockValue.toLocaleString('en-IN')}</p>
-<p className="text-[11px] text-slate-400">Owner only</p>
-</div>
-<div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-<p className="text-xs text-slate-500 font-medium">Pending Order Pcs</p>
-<p className="text-2xl font-extrabold text-[#0097A7] mt-1">{totalPendingOrderPcs.toLocaleString('en-IN')}</p>
-<p className="text-[11px] text-slate-400">in Party Order stage</p>
-</div>
-<button
-onClick={() => { setActiveTab('production'); setProdSubTab('shortage'); }}
-className="bg-white p-4 rounded-2xl border border-red-200 shadow-sm text-left hover:bg-red-50/40 transition"
->
-<p className="text-xs text-red-600 font-semibold">Shortage Designs</p>
-<p className="text-2xl font-extrabold text-red-600 mt-1">{shortageDesignsCount}</p>
-<p className="text-[11px] text-slate-400">Tap to view shortage →</p>
-</button>
-<button
-onClick={() => { setActiveTab('rates'); setRateFilter('ZERO'); }}
-className="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm text-left hover:bg-amber-50/40 transition"
->
-<p className="text-xs text-amber-700 font-semibold">Rate Pending (₹0)</p>
-<p className="text-2xl font-extrabold text-amber-600 mt-1">{pendingRateCount}</p>
-<p className="text-[11px] text-slate-400">Tap to update rates →</p>
-</button>
-<div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-<p className="text-xs text-slate-500 font-medium">Active Lots / Orders</p>
-<p className="text-2xl font-extrabold text-slate-800 mt-1">{activeLotsCount} / {pendingOrdersCount}</p>
-<p className="text-[11px] text-slate-400">lots • pending dispatch</p>
-</div>
-</div>
-</div>
-)}
+     {activeTab === 'dashboard' && role === 'owner' && (
+       <div className="space-y-4">
+         <div className="flex items-center justify-between flex-wrap gap-2">
+           <div className="flex bg-slate-200/70 p-1 rounded-xl">
+             <button
+               onClick={() => setDashboardView('overview')}
+               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                 dashboardView === 'overview' ? 'bg-white text-[#0097A7] shadow-sm' : 'text-slate-600'
+               }`}
+             >
+               Overview
+             </button>
+             <button
+               onClick={() => setDashboardView('reports')}
+               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                 dashboardView === 'reports' ? 'bg-white text-[#D81B60] shadow-sm' : 'text-slate-600'
+               }`}
+             >
+               Reports
+             </button>
+           </div>
+         </div>
 
+         {dashboardView === 'overview' ? (
+           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+               <p className="text-xs text-slate-500 font-medium">Ready Stock</p>
+               <p className="text-2xl font-extrabold text-emerald-600 mt-1">{totalReadyStock.toLocaleString('en-IN')}</p>
+               <p className="text-[11px] text-slate-400">pieces ready</p>
+             </div>
+             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+               <p className="text-xs text-slate-500 font-medium">Stock Value</p>
+               <p className="text-2xl font-extrabold text-[#D81B60] mt-1">₹{totalStockValue.toLocaleString('en-IN')}</p>
+               <p className="text-[11px] text-slate-400">Owner only</p>
+             </div>
+             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+               <p className="text-xs text-slate-500 font-medium">Pending Order Pcs</p>
+               <p className="text-2xl font-extrabold text-[#0097A7] mt-1">{totalPendingOrderPcs.toLocaleString('en-IN')}</p>
+               <p className="text-[11px] text-slate-400">in Party Order stage</p>
+             </div>
+             <button
+               onClick={() => { setActiveTab('production'); setProdSubTab('shortage'); }}
+               className="bg-white p-4 rounded-2xl border border-red-200 shadow-sm text-left hover:bg-red-50/40 transition"
+             >
+               <p className="text-xs text-red-600 font-semibold">Shortage Designs</p>
+               <p className="text-2xl font-extrabold text-red-600 mt-1">{shortageDesignsCount}</p>
+               <p className="text-[11px] text-slate-400">Tap to view shortage →</p>
+             </button>
+             <button
+               onClick={() => { setActiveTab('rates'); setRateFilter('ZERO'); }}
+               className="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm text-left hover:bg-amber-50/40 transition"
+             >
+               <p className="text-xs text-amber-700 font-semibold">Rate Pending (₹0)</p>
+               <p className="text-2xl font-extrabold text-amber-600 mt-1">{pendingRateCount}</p>
+               <p className="text-[11px] text-slate-400">Tap to update rates →</p>
+             </button>
+             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+               <p className="text-xs text-slate-500 font-medium">Active Lots / Orders</p>
+               <p className="text-2xl font-extrabold text-slate-800 mt-1">{activeLotsCount} / {pendingOrdersCount}</p>
+               <p className="text-[11px] text-slate-400">lots • pending dispatch</p>
+             </div>
+           </div>
+         ) : (
+           <ReportsPanel orders={orders} rates={rates} />
+         )}
+       </div>
+     )}
+  
 {/* PRODUCTION TAB */}
 {activeTab === 'production' && (role === 'owner' || role === 'production') && (
 <div className="space-y-4">

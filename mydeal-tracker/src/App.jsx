@@ -2543,7 +2543,7 @@ Select
              </div>
            </div>
          ) : (
-           <ReportsPanel orders={orders} rates={rates} />
+          <ReportsPanel orders={orders} rates={rates} products={products} lots={lots} /> 
          )}
        </div>
      )}

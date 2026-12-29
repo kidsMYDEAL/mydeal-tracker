@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from './supabaseClient';
 import ReportsPanel from './ReportsPanel';
+import { CartonSummaryCard, StockUpdatePanel } from './DashboardExtras';
 import {
 Search, Package, Scissors, Truck, IndianRupee, Plus, LogOut,
 CheckCircle2, ArrowRight, ArrowLeft, Upload, Zap, Layers, Wrench, Users,
 RefreshCw, Trash2, Image as ImageIcon, FileSpreadsheet, AlertCircle,
-AlertTriangle, Edit2, X, ChevronDown, ChevronUp
+AlertTriangle,eye,eyeoff, Edit2, X, ChevronDown, ChevronUp
 } from 'lucide-react';
 
 const PROD_STAGES = [
@@ -261,7 +262,18 @@ const [logoError, setLogoError] = useState(false);
 
 // Navigation & Search
 const [activeTab, setActiveTab] = useState('dashboard');
-const [dashboardView, setDashboardView] = useState('overview'); // 'overview' | 'reports'  
+const [dashboardView, setDashboardView] = useState('overview'); // 'overview' | 'reports'
+     const [hideAmounts, setHideAmounts] = useState(() => {
+  try { return localStorage.getItem('mydeal_hide_amounts') === '1'; } catch { return false; }
+});
+function toggleHideAmounts() {
+  setHideAmounts(prev => {
+    const next = !prev;
+    try { localStorage.setItem('mydeal_hide_amounts', next ? '1' : '0'); } catch {}
+    return next;
+  });
+}
+const fmtMoney = n => (hideAmounts ? '₹••••' : `₹${Number(n || 0).toLocaleString('en-IN')}`);
 const [prodSubTab, setProdSubTab] = useState('pipeline'); // 'pipeline' | 'jugard' | 'shortage'
 const [showDispatchShortage, setShowDispatchShortage] = useState(false);
 const [globalSearch, setGlobalSearch] = useState('');
@@ -2337,6 +2349,16 @@ return (
 </span>
 </div>
 <div className="flex items-center gap-2">
+     {role === 'owner' && (
+            <button
+              type="button"
+              onClick={toggleHideAmounts}
+              className={`p-2 rounded-lg transition ${hideAmounts ? 'bg-[#D81B60]/10 text-[#D81B60]' : 'text-slate-500 hover:bg-slate-100'}`}
+              title={hideAmounts ? 'Show amounts (₹)' : 'Hide amounts (₹)'}
+            >
+              {hideAmounts ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          )}
 <button onClick={() => loadAllData()} className="p-2 rounded-lg text-slate-500 hover:bg-slate-100" title="Refresh">
 <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin text-[#0097A7]' : ''}`} />
 </button>
@@ -2413,7 +2435,7 @@ Designs & Stock {searchResults.productsTotal > 20 ? `(showing 20 of ${searchResu
 <p className="font-bold text-slate-800 truncate">D.NO {p.d_no} • {p.name}</p>
 <p className="text-slate-500">Ready Stock: <strong className="text-emerald-600">{p.ready_stock} pcs</strong></p>
 {role === 'owner' && (
-<p className="text-[#D81B60] font-bold">Rate: ₹{rates[p.d_no] || 0}</p>
+<p className="text-[#D81B60] font-bold">Rate: Rate: {fmtMoney(rates[p.d_no] || 0)}</p>
 )}
 </div>
 {role === 'owner' && (
@@ -2480,73 +2502,87 @@ Select
 </div>
 )}
 {/* OWNER DASHBOARD */}
-     {activeTab === 'dashboard' && role === 'owner' && (
-       <div className="space-y-4">
-         <div className="flex items-center justify-between flex-wrap gap-2">
-           <div className="flex bg-slate-200/70 p-1 rounded-xl">
-             <button
-               onClick={() => setDashboardView('overview')}
-               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
-                 dashboardView === 'overview' ? 'bg-white text-[#0097A7] shadow-sm' : 'text-slate-600'
-               }`}
-             >
-               Overview
-             </button>
-             <button
-               onClick={() => setDashboardView('reports')}
-               className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
-                 dashboardView === 'reports' ? 'bg-white text-[#D81B60] shadow-sm' : 'text-slate-600'
-               }`}
-             >
-               Reports
-             </button>
-           </div>
-         </div>
+        {activeTab === 'dashboard' && role === 'owner' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex bg-slate-200/70 p-1 rounded-xl flex-wrap">
+                <button
+                  onClick={() => setDashboardView('overview')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                    dashboardView === 'overview' ? 'bg-white text-[#0097A7] shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  Overview
+                </button>
+                <button
+                  onClick={() => setDashboardView('reports')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                    dashboardView === 'reports' ? 'bg-white text-[#D81B60] shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  Reports
+                </button>
+                <button
+                  onClick={() => setDashboardView('stock')}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                    dashboardView === 'stock' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600'
+                  }`}
+                >
+                  Stock Update
+                </button>
+              </div>
+            </div>
 
-         {dashboardView === 'overview' ? (
-           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-               <p className="text-xs text-slate-500 font-medium">Ready Stock</p>
-               <p className="text-2xl font-extrabold text-emerald-600 mt-1">{totalReadyStock.toLocaleString('en-IN')}</p>
-               <p className="text-[11px] text-slate-400">pieces ready</p>
-             </div>
-             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-               <p className="text-xs text-slate-500 font-medium">Stock Value</p>
-               <p className="text-2xl font-extrabold text-[#D81B60] mt-1">₹{totalStockValue.toLocaleString('en-IN')}</p>
-               <p className="text-[11px] text-slate-400">Owner only</p>
-             </div>
-             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-               <p className="text-xs text-slate-500 font-medium">Pending Order Pcs</p>
-               <p className="text-2xl font-extrabold text-[#0097A7] mt-1">{totalPendingOrderPcs.toLocaleString('en-IN')}</p>
-               <p className="text-[11px] text-slate-400">in Party Order stage</p>
-             </div>
-             <button
-               onClick={() => { setActiveTab('production'); setProdSubTab('shortage'); }}
-               className="bg-white p-4 rounded-2xl border border-red-200 shadow-sm text-left hover:bg-red-50/40 transition"
-             >
-               <p className="text-xs text-red-600 font-semibold">Shortage Designs</p>
-               <p className="text-2xl font-extrabold text-red-600 mt-1">{shortageDesignsCount}</p>
-               <p className="text-[11px] text-slate-400">Tap to view shortage →</p>
-             </button>
-             <button
-               onClick={() => { setActiveTab('rates'); setRateFilter('ZERO'); }}
-               className="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm text-left hover:bg-amber-50/40 transition"
-             >
-               <p className="text-xs text-amber-700 font-semibold">Rate Pending (₹0)</p>
-               <p className="text-2xl font-extrabold text-amber-600 mt-1">{pendingRateCount}</p>
-               <p className="text-[11px] text-slate-400">Tap to update rates →</p>
-             </button>
-             <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-               <p className="text-xs text-slate-500 font-medium">Active Lots / Orders</p>
-               <p className="text-2xl font-extrabold text-slate-800 mt-1">{activeLotsCount} / {pendingOrdersCount}</p>
-               <p className="text-[11px] text-slate-400">lots • pending dispatch</p>
-             </div>
-           </div>
-         ) : (
-          <ReportsPanel orders={orders} rates={rates} products={products} lots={lots} /> 
-         )}
-       </div>
-     )}
+            {dashboardView === 'overview' ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500 font-medium">Ready Stock</p>
+                    <p className="text-2xl font-extrabold text-emerald-600 mt-1">{totalReadyStock.toLocaleString('en-IN')}</p>
+                    <p className="text-[11px] text-slate-400">pieces ready</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500 font-medium">Stock Value</p>
+                    <p className="text-2xl font-extrabold text-[#D81B60] mt-1">{fmtMoney(totalStockValue)}</p>
+                    <p className="text-[11px] text-slate-400">Owner only</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500 font-medium">Pending Order Pcs</p>
+                    <p className="text-2xl font-extrabold text-[#0097A7] mt-1">{totalPendingOrderPcs.toLocaleString('en-IN')}</p>
+                    <p className="text-[11px] text-slate-400">in Party Order stage</p>
+                  </div>
+                  <button
+                    onClick={() => { setActiveTab('production'); setProdSubTab('shortage'); }}
+                    className="bg-white p-4 rounded-2xl border border-red-200 shadow-sm text-left hover:bg-red-50/40 transition"
+                  >
+                    <p className="text-xs text-red-600 font-semibold">Shortage Designs</p>
+                    <p className="text-2xl font-extrabold text-red-600 mt-1">{shortageDesignsCount}</p>
+                    <p className="text-[11px] text-slate-400">Tap to view shortage →</p>
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab('rates'); setRateFilter('ZERO'); }}
+                    className="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm text-left hover:bg-amber-50/40 transition"
+                  >
+                    <p className="text-xs text-amber-700 font-semibold">Rate Pending (₹0)</p>
+                    <p className="text-2xl font-extrabold text-amber-600 mt-1">{pendingRateCount}</p>
+                    <p className="text-[11px] text-slate-400">Tap to update rates →</p>
+                  </button>
+                  <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500 font-medium">Active Lots / Orders</p>
+                    <p className="text-2xl font-extrabold text-slate-800 mt-1">{activeLotsCount} / {pendingOrdersCount}</p>
+                    <p className="text-[11px] text-slate-400">lots • pending dispatch</p>
+                  </div>
+                </div>
+
+                <CartonSummaryCard orders={orders} />
+              </div>
+            ) : dashboardView === 'reports' ? (
+              <ReportsPanel orders={orders} rates={rates} products={products} lots={lots} hideAmounts={hideAmounts} />
+            ) : (
+              <StockUpdatePanel products={products} lots={lots} onDataChanged={() => loadAllData()} />
+            )}
+          </div>
+        )}
   
 {/* PRODUCTION TAB */}
 {activeTab === 'production' && (role === 'owner' || role === 'production') && (
@@ -2649,8 +2685,8 @@ return (
 <div className="flex items-center gap-3">
 {role === 'owner' && r !== undefined && (
 <div className="text-right">
-<p className="text-xs font-bold text-[#D81B60]">₹{r}/{j.unit}</p>
-<p className="text-[11px] text-slate-500">Total: ₹{(r * j.qty).toLocaleString('en-IN')}</p>
+<p className="text-xs font-bold text-[#D81B60]">{fmtMoney(r)}/{j.unit}</p>
+<p className="text-[11px] text-slate-500">Total: Total: {fmtMoney(r * j.qty)}</p>
 </div>
 )}
 <button onClick={() => deleteJugard(j)} className="text-slate-400 hover:text-red-600 p-1" title="Delete Jugard">
@@ -2814,7 +2850,7 @@ return (
 D.NO {it.d_no} {isShort ? <span className="text-[10px] font-normal">(stk: {ready})</span> : ''}
 </span>
 <span className="text-slate-600 shrink-0">
-{it.qty} pcs {role === 'owner' && rates[it.d_no] ? `• ₹${(it.qty * rates[it.d_no]).toLocaleString('en-IN')}` : ''}
+{it.qty} pcs {role === 'owner' && rates[it.d_no] ? `• ${fmtMoney(it.qty * rates[it.d_no])}` : ''}
 </span>
 </div>
 );
@@ -2830,7 +2866,7 @@ className="text-[11px] font-bold text-[#0097A7] flex items-center gap-0.5 pt-1"
 {role === 'owner' && totalVal > 0 && (
 <div className="border-t border-slate-200 pt-1 mt-1 flex justify-between text-xs font-bold text-[#D81B60]">
 <span>Order Value</span>
-<span>₹{totalVal.toLocaleString('en-IN')}</span>
+ <span>{fmtMoney(totalVal)}</span>
 </div>
 )}
 </div>
@@ -2941,7 +2977,7 @@ className="px-3 py-1.5 border border-slate-200 rounded-xl text-xs w-44 focus:out
 <p className="text-xs text-slate-600 truncate">{p.name}</p>
 <p className="text-[11px] text-slate-400">Size: {p.size_set || '-'} • Stock: <strong className="text-emerald-600">{p.ready_stock}</strong></p>
 <p className={`text-sm font-extrabold mt-0.5 ${(rates[p.d_no] || 0) > 0 ? 'text-[#D81B60]' : 'text-amber-600'}`}>
-₹{rates[p.d_no] || 0}
+Rate: {fmtMoney(rates[p.d_no] || 0)}
 </p>
 </div>
 <button
@@ -3761,7 +3797,7 @@ className="flex-1 py-2.5 rounded-xl bg-[#0097A7] text-white text-xs font-bold di
 <div className="flex gap-2">
 <div className="w-1/2">
 <label className="block text-[11px] font-bold text-[#D81B60] mb-1">Rate ₹</label>
-<input type="number" min="0" step="0.01" placeholder="Rate ₹" value={editProdForm.rate} onChange={e => setEditProdForm({ ...editProdForm, rate: e.target.value })} className="w-full p-2.5 border border-[#D81B60]/40 rounded-xl text-sm font-bold" />
+<input type=type={hideAmounts ? 'password' : 'number'} min="0" step="0.01" placeholder="Rate ₹" value={editProdForm.rate} onChange={e => setEditProdForm({ ...editProdForm, rate: e.target.value })} className="w-full p-2.5 border border-[#D81B60]/40 rounded-xl text-sm font-bold" />
 </div>
 <div className="w-1/2">
 <label className="block text-[11px] font-bold text-emerald-700 mb-1">Ready Stock</label>

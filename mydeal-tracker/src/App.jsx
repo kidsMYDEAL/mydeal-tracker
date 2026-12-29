@@ -3797,7 +3797,7 @@ className="flex-1 py-2.5 rounded-xl bg-[#0097A7] text-white text-xs font-bold di
 <div className="flex gap-2">
 <div className="w-1/2">
 <label className="block text-[11px] font-bold text-[#D81B60] mb-1">Rate ₹</label>
-<input type=type={hideAmounts ? 'password' : 'number'} min="0" step="0.01" placeholder="Rate ₹" value={editProdForm.rate} onChange={e => setEditProdForm({ ...editProdForm, rate: e.target.value })} className="w-full p-2.5 border border-[#D81B60]/40 rounded-xl text-sm font-bold" />
+<input type={hideAmounts ? 'password' : 'number'} min="0" step="0.01" placeholder="Rate ₹" value={editProdForm.rate} onChange={e => setEditProdForm({ ...editProdForm, rate: e.target.value })} className="w-full p-2.5 border border-[#D81B60]/40 rounded-xl text-sm font-bold" />
 </div>
 <div className="w-1/2">
 <label className="block text-[11px] font-bold text-emerald-700 mb-1">Ready Stock</label>

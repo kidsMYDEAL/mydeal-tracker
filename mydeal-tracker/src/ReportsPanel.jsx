@@ -96,7 +96,9 @@ barClass: 'bg-slate-400'
 };
 }
 
-export default function ReportsPanel({ orders = [], rates = {}, products = [], lots = [] }) {
+export default function ReportsPanel({ orders = [], rates = {}, products = [], lots = [], hideAmounts = false }) {
+  const formatINR = value => (hideAmounts ? '₹••••' : `₹${Math.round(Number(value || 0)).toLocaleString('en-IN')}`);
+  const fmtRate = value => (hideAmounts ? '₹•••' : `₹${value}`);
 // 'summary' = #1, 'individual' = #2, 'stock' = #3, 'location' = #4
 const [reportTab, setReportTab] = useState('summary');
 const [groupMode, setGroupMode] = useState('party'); // 'party' | 'agent'
@@ -1348,7 +1350,7 @@ Note: {individualPartyData.unratedCount} design(s) currently have ₹0 rate in R
 <p className="text-[11px] text-slate-500 font-medium">Total Sale Value</p>
 <p className="text-2xl font-extrabold text-[#D81B60] flex items-center justify-end gap-0.5">
 <IndianRupee className="w-5 h-5" />
-{Math.round(individualPartyData.totalValue).toLocaleString('en-IN')}
+{hideAmounts ? '••••' : Math.round(individualPartyData.totalValue).toLocaleString('en-IN')}
 </p>
 </div>
 </div>
@@ -1471,7 +1473,7 @@ className="text-[11px] font-bold text-[#0097A7] flex items-center gap-0.5"
 <td className="py-1 font-semibold text-slate-800">D.NO {it.d_no}</td>
 <td className="py-1 text-right text-slate-700">{it.qty}</td>
 <td className={`py-1 text-right ${it.rate > 0 ? 'text-slate-600' : 'text-amber-700 font-semibold'}`}>
-₹{it.rate}
+{fmtRate(it.rate)}
 </td>
 <td className="py-1 text-right font-bold text-slate-900">{formatINR(it.amount)}</td>
 </tr>
@@ -1512,7 +1514,7 @@ No orders for this party match the selected Stage/Date filter.
 <td className="p-3 text-right text-amber-700 font-semibold">{d.packedPcs}</td>
 <td className="p-3 text-right text-emerald-700 font-semibold">{d.dispatchedPcs}</td>
 <td className={`p-3 text-right ${d.rate > 0 ? 'text-slate-700' : 'text-amber-700 font-bold'}`}>
-₹{d.rate}
+{fmtRate(d.rate)}
 </td>
 <td className="p-3 text-right font-extrabold text-[#D81B60]">{formatINR(d.totalValue)}</td>
 </tr>
@@ -1694,7 +1696,7 @@ className="hover:bg-slate-50 cursor-pointer"
 <span className={`font-bold ${r.rate > 0 ? 'text-[#D81B60]' : 'text-amber-600'}`}>
 {formatINR(r.stockValue)}
 </span>
-<p className="text-[10px] text-slate-400">₹{r.rate}/pc</p>
+<p className="text-[10px] text-slate-400">{fmtRate(r.rate)}/pc</p>
 </td>
 </tr>
 

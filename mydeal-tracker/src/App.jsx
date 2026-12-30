@@ -3,10 +3,10 @@ import { supabase } from './supabaseClient';
 import ReportsPanel from './ReportsPanel';
 import { CartonSummaryCard, StockUpdatePanel } from './DashboardExtras';
 import {
-Search, Package, Scissors, Truck, IndianRupee, Plus, LogOut,
-CheckCircle2, ArrowRight, ArrowLeft, Upload, Zap, Layers, Wrench, Users,
-RefreshCw, Trash2, Image as ImageIcon, FileSpreadsheet, AlertCircle,
-AlertTriangle,eye,eyeoff, Edit2, X, ChevronDown, ChevronUp
+  Search, Package, Scissors, Truck, IndianRupee, Plus, LogOut,
+  CheckCircle2, ArrowRight, ArrowLeft, Upload, Zap, Layers, Wrench, Users,
+  RefreshCw, Trash2, Image as ImageIcon, FileSpreadsheet, AlertCircle,
+  AlertTriangle, Eye, EyeOff, Edit2, X, ChevronDown, ChevronUp
 } from 'lucide-react';
 
 const PROD_STAGES = [
